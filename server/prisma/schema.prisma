@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Teacher {
+  id        Int       @id @default(autoincrement())
+  name      String
+  idNumber  String    @unique
+  students  Student[]
+}
+
+model Student {
+  id          Int           @id @default(autoincrement())
+  name        String
+  class       String
+  phone       String
+  teacherId   Int
+  teacher     Teacher       @relation(fields: [teacherId], references: [id])
+  assignments StudentTask[]
+}
+
+model Task {
+  id          Int           @id @default(autoincrement())
+  name        String
+  description String?
+  students    StudentTask[]
+}
+
+model StudentTask {
+  id        Int     @id @default(autoincrement())
+  studentId Int
+  taskId    Int
+  grade     Int?
+  student   Student @relation(fields: [studentId], references: [id])
+  task      Task    @relation(fields: [taskId], references: [id])
+}
